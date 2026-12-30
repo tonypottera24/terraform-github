@@ -1,0 +1,25 @@
+name: Terraform
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The remaining steps use only public providers and synthetic data.
+          persist-credentials: false
+      - uses: tonypottera24/github-actions/actions/setup-terraform@daa15c32b66fdfb82419de4153a5409e0527fff6
+        with:
+          version-file: .terraform-version
+          cache-lockfiles: .terraform.lock.hcl
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -lockfile=readonly
+      - run: terraform validate
+      - run: terraform test
