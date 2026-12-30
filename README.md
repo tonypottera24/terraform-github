@@ -1,2 +1,54 @@
-# terraform-github
-Terraform modules for GitHub repositories, branch rules, organizations and Actions permissions
+# Terraform modules for GitHub
+
+Use these child modules from a configuration that owns the GitHub provider,
+state, resource inventory and import history. The repository root pins the
+toolchain for tests and provisions no resources.
+
+| Module | Scope |
+| --- | --- |
+| [repository](modules/repository/main.tf) | One repository, its visibility, collaboration features and merge settings |
+| [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with a merge queue, required checks or both |
+| [organization](modules/organization/main.tf) | Member repository permissions and a default branch rule against deletion and force pushes |
+| [actions-permissions](modules/actions-permissions/main.tf) | Selected actions, commit pinning and read-only default workflow permissions across an organization |
+
+## Use a module
+
+Set the provider owner explicitly. Pin the source to a reviewed full commit ID
+in place of FULL_COMMIT_ID. Choose a provider version in the root configuration
+and commit its lock file. The modules require integrations/github 6.13.0 or
+newer. The test suite uses Terraform 1.17.2 and provider 6.13.0.
+
+```hcl
+module "example" {
+  source = "git::ssh://git@github.com/tonypottera24/terraform-github.git//modules/repository?ref=FULL_COMMIT_ID"
+  name   = "example"
+}
+```
+
+A new repository defaults to private with auto-merge and branch cleanup enabled.
+Set visibility, wiki, archive and merge settings explicitly when adopting
+repositories that differ. Use separate calls for independently managed rulesets.
+Check contexts map to trusted app IDs. The ruleset module supports one included
+branch and no bypass actors or exclusions.
+
+The organization module expects the current billing email for the provider.
+It ignores subsequent billing, profile, Pages and security setting changes.
+The Actions module applies to all repositories of the configured owner.
+Use the same organization slug as the provider owner. Keep action permissions
+and organization settings under one state owner each.
+
+For existing resources, import their current IDs and compare the full plan to
+the intended scope. Resolve unexpected changes before applying. Keep real
+inventories, credentials, plans, state and deployment logs outside this repository.
+
+## Verify locally
+
+Run from the repository root. Tests plan against a mocked GitHub provider with
+synthetic inputs. No GitHub token or cloud login is needed.
+
+```sh
+terraform fmt -check -recursive
+terraform init -backend=false -lockfile=readonly
+terraform validate
+terraform test
+```
