@@ -34,6 +34,26 @@ run "explicit_repository_settings" {
   }
 }
 
+run "protect_history_without_ci" {
+  command = plan
+  module { source = "./modules/repository-ruleset" }
+  variables {
+    name            = "History"
+    repository      = "sample"
+    branch          = "~DEFAULT_BRANCH"
+    protect_history = true
+  }
+  assert {
+    condition = (
+      one(github_repository_ruleset.this.rules).deletion &&
+      one(github_repository_ruleset.this.rules).non_fast_forward &&
+      length(one(github_repository_ruleset.this.rules).required_status_checks) == 0 &&
+      length(one(github_repository_ruleset.this.rules).merge_queue) == 0
+    )
+    error_message = "Protect history without requiring a check or a merge queue."
+  }
+}
+
 run "trusted_checks" {
   command = plan
   module { source = "./modules/repository-ruleset" }
@@ -45,6 +65,8 @@ run "trusted_checks" {
   }
   assert {
     condition = (
+      !one(github_repository_ruleset.this.rules).deletion &&
+      !one(github_repository_ruleset.this.rules).non_fast_forward &&
       one(one(github_repository_ruleset.this.rules).required_status_checks).strict_required_status_checks_policy &&
       one(one(one(github_repository_ruleset.this.rules).required_status_checks).required_check).integration_id == 123 &&
       length(one(github_repository_ruleset.this.rules).merge_queue) == 0
