@@ -26,8 +26,10 @@ module "example" {
 ```
 
 A new repository defaults to private with auto-merge and branch cleanup enabled.
-Set visibility, wiki, archive and merge settings explicitly when adopting
-repositories that differ. Use separate calls for independently managed rulesets.
+Issues are enabled and template mode is off by default. Set `has_issues` and
+`is_template` explicitly when importing a repository with different settings.
+Also check visibility, wiki, archive and merge settings before adoption.
+Use separate calls for independently managed rulesets.
 Check contexts map to trusted app IDs. The ruleset module supports one included
 branch and no bypass actors or exclusions. Set `protect_history = true` to block
 deletion and force pushes, either on its own or alongside checks and a queue.
