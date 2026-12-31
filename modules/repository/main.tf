@@ -22,6 +22,18 @@ variable "visibility" {
   }
 }
 
+variable "has_issues" {
+  type     = bool
+  default  = true
+  nullable = false
+}
+
+variable "is_template" {
+  type     = bool
+  default  = false
+  nullable = false
+}
+
 variable "has_wiki" {
   type     = bool
   default  = false
@@ -53,12 +65,11 @@ resource "github_repository" "this" {
   visibility   = var.visibility
   archived     = var.archived
 
-  # Keep collaboration in issues and pull requests unless a wiki is requested.
-  has_issues      = true
+  has_issues      = var.has_issues
   has_projects    = true
   has_discussions = false
   has_wiki        = var.has_wiki
-  is_template     = false
+  is_template     = var.is_template
 
   # Let branch rules decide readiness and clean up merged branches by default.
   allow_auto_merge       = var.allow_auto_merge
@@ -86,6 +97,7 @@ output "settings" {
     description            = github_repository.this.description
     homepage_url           = github_repository.this.homepage_url
     has_issues             = github_repository.this.has_issues
+    is_template            = github_repository.this.is_template
     has_projects           = github_repository.this.has_projects
     has_discussions        = github_repository.this.has_discussions
     has_wiki               = github_repository.this.has_wiki

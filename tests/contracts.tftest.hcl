@@ -9,6 +9,7 @@ run "new_repository" {
   assert {
     condition = (
       output.settings.visibility == "private" && !output.settings.has_wiki &&
+      output.settings.has_issues && !output.settings.is_template &&
       output.settings.delete_branch_on_merge && output.settings.allow_auto_merge
     )
     error_message = "New repositories are private with automatic merge and cleanup enabled."
@@ -22,12 +23,15 @@ run "explicit_repository_settings" {
     name                   = "example"
     visibility             = "public"
     has_wiki               = true
+    has_issues             = false
+    is_template            = true
     allow_auto_merge       = false
     delete_branch_on_merge = false
   }
   assert {
     condition = (
       output.settings.visibility == "public" && output.settings.has_wiki &&
+      !output.settings.has_issues && output.settings.is_template &&
       !output.settings.delete_branch_on_merge && !output.settings.allow_auto_merge
     )
     error_message = "An imported repository must keep its declared settings."
