@@ -19,7 +19,4 @@ jobs:
         with:
           version-file: .terraform-version
           cache-lockfiles: .terraform.lock.hcl
-      - run: terraform fmt -check -recursive
-      - run: terraform init -backend=false -lockfile=readonly
-      - run: terraform validate
-      - run: terraform test
+      - uses: tonypottera24/github-actions/actions/check-terraform-quality@a8f74cee7295944b0e436e089f1e137513949a8b
