@@ -7,7 +7,7 @@ toolchain for tests and provisions no resources.
 | Module | Scope |
 | --- | --- |
 | [repository](modules/repository/main.tf) | One repository, its visibility, collaboration features and merge settings |
-| [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with a merge queue, required checks or both |
+| [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with history protection, required checks or a merge queue |
 | [organization](modules/organization/main.tf) | Member repository permissions and a default branch rule against deletion and force pushes |
 | [actions-permissions](modules/actions-permissions/main.tf) | Selected actions, commit pinning and read-only default workflow permissions across an organization |
 
@@ -29,7 +29,9 @@ A new repository defaults to private with auto-merge and branch cleanup enabled.
 Set visibility, wiki, archive and merge settings explicitly when adopting
 repositories that differ. Use separate calls for independently managed rulesets.
 Check contexts map to trusted app IDs. The ruleset module supports one included
-branch and no bypass actors or exclusions.
+branch and no bypass actors or exclusions. Set `protect_history = true` to block
+deletion and force pushes, either on its own or alongside checks and a queue.
+It defaults to false.
 
 The organization module expects the current billing email for the provider.
 It ignores subsequent billing, profile, Pages and security setting changes.

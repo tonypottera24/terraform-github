@@ -15,6 +15,13 @@ variable "branch" {
   }
 }
 
+variable "protect_history" {
+  description = "Prevent branch deletion and non-fast-forward pushes."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "queue" {
   description = "Set queue parameters on the ruleset that owns merge scheduling."
   type = object({
@@ -59,6 +66,9 @@ resource "github_repository_ruleset" "this" {
   }
 
   rules {
+    deletion         = var.protect_history
+    non_fast_forward = var.protect_history
+
     dynamic "merge_queue" {
       for_each = var.queue[*]
       content {
@@ -92,8 +102,8 @@ resource "github_repository_ruleset" "this" {
   lifecycle {
     prevent_destroy = true
     precondition {
-      condition     = var.queue != null || var.checks != null
-      error_message = "A branch ruleset must define a queue or required checks."
+      condition     = var.protect_history || var.queue != null || var.checks != null
+      error_message = "A branch ruleset must protect history, define a queue or require checks."
     }
   }
 }
