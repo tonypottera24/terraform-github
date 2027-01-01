@@ -46,8 +46,10 @@ request independently of checks or history protection. It defaults to false.
 
 The organization baseline requires pull requests on the default branch of
 every repository. Before upgrading, move any direct pushes to topic branches
-and merge them through pull requests. Both modules require zero approvals
-and grant no bypasses. Existing checks and merge queues still apply.
+and merge them through pull requests. Wherever either module requires a pull
+request, all review threads must be resolved before merging. Check open pull
+requests for unresolved threads before upgrading. Both modules require zero
+approvals and grant no bypasses. Existing checks and merge queues still apply.
 
 The organization module expects the current billing email for the provider.
 It ignores subsequent billing, profile, Pages and security setting changes.

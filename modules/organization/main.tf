@@ -71,9 +71,10 @@ resource "github_organization_ruleset" "baseline" {
     deletion         = true
     non_fast_forward = true
 
-    # Record changes in pull requests while allowing authors to merge their own work.
+    # Require authors to address review threads even when they can merge their own work.
     pull_request {
-      required_approving_review_count = 0
+      required_approving_review_count   = 0
+      required_review_thread_resolution = true
     }
   }
 
