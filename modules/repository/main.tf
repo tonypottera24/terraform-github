@@ -81,15 +81,15 @@ resource "github_repository" "this" {
   # Let branch rules decide readiness and clean up merged branches by default.
   allow_auto_merge       = var.allow_auto_merge
   delete_branch_on_merge = var.delete_branch_on_merge
-  allow_merge_commit     = true
-  allow_squash_merge     = true
-  allow_rebase_merge     = true
-  allow_update_branch    = false
 
-  merge_commit_title          = "MERGE_MESSAGE"
-  merge_commit_message        = "PR_TITLE"
-  squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
-  squash_merge_commit_message = "COMMIT_MESSAGES"
+  # Keep the original commits and their SHAs in the base branch history.
+  allow_merge_commit  = true
+  allow_squash_merge  = false
+  allow_rebase_merge  = false
+  allow_update_branch = false
+
+  merge_commit_title   = "MERGE_MESSAGE"
+  merge_commit_message = "PR_TITLE"
 
   lifecycle {
     prevent_destroy = true

@@ -14,6 +14,13 @@ run "new_repository" {
     )
     error_message = "New repositories must be private with Issues, auto-merge and cleanup enabled and Projects, wikis and template mode disabled."
   }
+  assert {
+    condition = (
+      output.settings.allow_merge_commit &&
+      !output.settings.allow_squash_merge && !output.settings.allow_rebase_merge
+    )
+    error_message = "Only merge commits may be used to merge pull requests."
+  }
 }
 
 run "explicit_repository_settings" {

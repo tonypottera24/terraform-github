@@ -31,6 +31,12 @@ Earlier revisions enabled Projects on every repository. When upgrading or
 importing, set `has_projects = true` for repositories that need Projects.
 Review `has_issues` and `is_template` for repositories with different settings.
 Also check visibility, wiki, archive and merge settings before adoption.
+
+The repository module allows only merge commits to preserve the original
+commits and their SHAs on the base branch. Upgrading disables squash and
+rebase merging on existing repositories. Before upgrading, check that branch
+rules allow merge commits and that any merge queue uses `MERGE`.
+
 Use separate calls for independently managed rulesets.
 Check contexts map to trusted app IDs. The ruleset module supports one included
 branch and no bypass actors or exclusions. Set `protect_history = true` to block
