@@ -79,11 +79,12 @@ run "pull_request_only" {
   assert {
     condition = (
       one(one(github_repository_ruleset.this.rules).pull_request).required_approving_review_count == 0 &&
+      one(one(github_repository_ruleset.this.rules).pull_request).required_review_thread_resolution &&
       length(github_repository_ruleset.this.bypass_actors) == 0 &&
       length(one(github_repository_ruleset.this.rules).required_status_checks) == 0 &&
       length(one(github_repository_ruleset.this.rules).merge_queue) == 0
     )
-    error_message = "Require a pull request without approvals, bypass actors, checks or a queue."
+    error_message = "Require a pull request and resolved review threads without approvals, bypass actors, checks or a queue."
   }
 }
 
@@ -162,10 +163,11 @@ run "organization_policy" {
       one(github_organization_ruleset.baseline.rules).non_fast_forward &&
       one(github_organization_ruleset.baseline.rules).deletion &&
       one(one(github_organization_ruleset.baseline.rules).pull_request).required_approving_review_count == 0 &&
+      one(one(github_organization_ruleset.baseline.rules).pull_request).required_review_thread_resolution &&
       length(github_organization_ruleset.baseline.bypass_actors) == 0 &&
       one(one(one(github_organization_ruleset.baseline.conditions).ref_name).include) == "~DEFAULT_BRANCH"
     )
-    error_message = "Preserve creation permissions and require pull requests with zero approvals on protected default branches."
+    error_message = "Preserve creation permissions and require pull requests with resolved review threads and zero approvals on protected default branches."
   }
 }
 

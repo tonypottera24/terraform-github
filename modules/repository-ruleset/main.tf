@@ -23,7 +23,7 @@ variable "protect_history" {
 }
 
 variable "require_pull_request" {
-  description = "Require a pull request without requiring another person to approve it."
+  description = "Require a pull request with all review threads resolved and zero required approvals."
   type        = bool
   default     = false
   nullable    = false
@@ -79,7 +79,9 @@ resource "github_repository_ruleset" "this" {
     dynamic "pull_request" {
       for_each = var.require_pull_request ? [true] : []
       content {
-        required_approving_review_count = 0
+        # Keep self-merges possible while blocking merges with open review threads.
+        required_approving_review_count   = 0
+        required_review_thread_resolution = true
       }
     }
 
