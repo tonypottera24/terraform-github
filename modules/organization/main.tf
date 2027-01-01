@@ -70,6 +70,11 @@ resource "github_organization_ruleset" "baseline" {
     # Keep the default branch reachable and preserve its history.
     deletion         = true
     non_fast_forward = true
+
+    # Record changes in pull requests while allowing authors to merge their own work.
+    pull_request {
+      required_approving_review_count = 0
+    }
   }
 
   lifecycle {

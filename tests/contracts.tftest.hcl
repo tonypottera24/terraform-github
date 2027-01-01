@@ -59,10 +59,31 @@ run "protect_history_without_ci" {
     condition = (
       one(github_repository_ruleset.this.rules).deletion &&
       one(github_repository_ruleset.this.rules).non_fast_forward &&
+      length(one(github_repository_ruleset.this.rules).pull_request) == 0 &&
       length(one(github_repository_ruleset.this.rules).required_status_checks) == 0 &&
       length(one(github_repository_ruleset.this.rules).merge_queue) == 0
     )
     error_message = "Protect history without requiring a check or a merge queue."
+  }
+}
+
+run "pull_request_only" {
+  command = plan
+  module { source = "./modules/repository-ruleset" }
+  variables {
+    name                 = "Pull requests"
+    repository           = "sample"
+    branch               = "~DEFAULT_BRANCH"
+    require_pull_request = true
+  }
+  assert {
+    condition = (
+      one(one(github_repository_ruleset.this.rules).pull_request).required_approving_review_count == 0 &&
+      length(github_repository_ruleset.this.bypass_actors) == 0 &&
+      length(one(github_repository_ruleset.this.rules).required_status_checks) == 0 &&
+      length(one(github_repository_ruleset.this.rules).merge_queue) == 0
+    )
+    error_message = "Require a pull request without approvals, bypass actors, checks or a queue."
   }
 }
 
@@ -140,9 +161,11 @@ run "organization_policy" {
       !github_organization_settings.this.members_can_create_public_repositories &&
       one(github_organization_ruleset.baseline.rules).non_fast_forward &&
       one(github_organization_ruleset.baseline.rules).deletion &&
+      one(one(github_organization_ruleset.baseline.rules).pull_request).required_approving_review_count == 0 &&
+      length(github_organization_ruleset.baseline.bypass_actors) == 0 &&
       one(one(one(github_organization_ruleset.baseline.conditions).ref_name).include) == "~DEFAULT_BRANCH"
     )
-    error_message = "Preserve creation permissions and protect the default branch."
+    error_message = "Preserve creation permissions and require pull requests with zero approvals on protected default branches."
   }
 }
 

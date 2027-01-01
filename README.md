@@ -7,8 +7,8 @@ toolchain for tests and provisions no resources.
 | Module | Scope |
 | --- | --- |
 | [repository](modules/repository/main.tf) | One repository, its visibility, collaboration features and merge settings |
-| [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with history protection, required checks or a merge queue |
-| [organization](modules/organization/main.tf) | Member repository permissions and a default branch rule against deletion and force pushes |
+| [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with history protection, required pull requests, checks or a merge queue |
+| [organization](modules/organization/main.tf) | Member repository permissions, default branch history protection and required pull requests |
 | [actions-permissions](modules/actions-permissions/main.tf) | Selected actions, commit pinning and read-only default workflow permissions across an organization |
 
 ## Use a module
@@ -41,7 +41,13 @@ Use separate calls for independently managed rulesets.
 Check contexts map to trusted app IDs. The ruleset module supports one included
 branch and no bypass actors or exclusions. Set `protect_history = true` to block
 deletion and force pushes, either on its own or alongside checks and a queue.
-It defaults to false.
+It defaults to false. Set `require_pull_request = true` to require a pull
+request independently of checks or history protection. It defaults to false.
+
+The organization baseline requires pull requests on the default branch of
+every repository. Before upgrading, move any direct pushes to topic branches
+and merge them through pull requests. Both modules require zero approvals
+and grant no bypasses. Existing checks and merge queues still apply.
 
 The organization module expects the current billing email for the provider.
 It ignores subsequent billing, profile, Pages and security setting changes.

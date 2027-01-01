@@ -22,6 +22,13 @@ variable "protect_history" {
   nullable    = false
 }
 
+variable "require_pull_request" {
+  description = "Require a pull request without requiring another person to approve it."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "queue" {
   description = "Set queue parameters on the ruleset that owns merge scheduling."
   type = object({
@@ -69,6 +76,13 @@ resource "github_repository_ruleset" "this" {
     deletion         = var.protect_history
     non_fast_forward = var.protect_history
 
+    dynamic "pull_request" {
+      for_each = var.require_pull_request ? [true] : []
+      content {
+        required_approving_review_count = 0
+      }
+    }
+
     dynamic "merge_queue" {
       for_each = var.queue[*]
       content {
@@ -102,8 +116,8 @@ resource "github_repository_ruleset" "this" {
   lifecycle {
     prevent_destroy = true
     precondition {
-      condition     = var.protect_history || var.queue != null || var.checks != null
-      error_message = "A branch ruleset must protect history, define a queue or require checks."
+      condition     = var.protect_history || var.require_pull_request || var.queue != null || var.checks != null
+      error_message = "A branch ruleset must protect history, require a pull request, define a queue or require checks."
     }
   }
 }
