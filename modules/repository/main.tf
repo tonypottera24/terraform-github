@@ -28,6 +28,13 @@ variable "has_issues" {
   nullable = false
 }
 
+variable "has_projects" {
+  description = "Enable Projects for repositories that use a linked project."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "is_template" {
   type     = bool
   default  = false
@@ -66,7 +73,7 @@ resource "github_repository" "this" {
   archived     = var.archived
 
   has_issues      = var.has_issues
-  has_projects    = true
+  has_projects    = var.has_projects
   has_discussions = false
   has_wiki        = var.has_wiki
   is_template     = var.is_template
