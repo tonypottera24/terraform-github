@@ -33,14 +33,15 @@ resource "github_organization_settings" "this" {
   members_can_create_private_repositories  = var.repository_creation.private
   members_can_create_public_repositories   = var.repository_creation.public
   members_can_create_internal_repositories = var.repository_creation.internal
+  members_can_fork_private_repositories    = false
 
   lifecycle {
     prevent_destroy = true
-    # Import only membership policy. Profile, billing, Pages and security
+    # Manage member repository permissions. Profile, billing, Pages and security
     # settings retain their existing owners and must not inherit provider defaults.
     ignore_changes = [
       billing_email, blog, company, description, email, location, name, twitter_username,
-      has_organization_projects, has_repository_projects, members_can_fork_private_repositories,
+      has_organization_projects, has_repository_projects,
       members_can_create_pages, members_can_create_private_pages, members_can_create_public_pages,
       web_commit_signoff_required, advanced_security_enabled_for_new_repositories,
       dependabot_alerts_enabled_for_new_repositories, dependabot_security_updates_enabled_for_new_repositories,
