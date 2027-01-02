@@ -202,3 +202,29 @@ run "reject_floating_action" {
   }
   expect_failures = [var.patterns]
 }
+
+run "private_actions_access" {
+  command = plan
+  module { source = "./modules/private-actions-access" }
+  variables {
+    repositories             = ["app", "tools"]
+    shared_with_organization = ["tools"]
+  }
+  assert {
+    condition = (
+      output.access_levels == { app = "none", tools = "organization" } &&
+      alltrue([for name, policy in github_actions_repository_access_level.this : policy.repository == name])
+    )
+    error_message = "Only the named provider may share actions and reusable workflows with the organization."
+  }
+}
+
+run "reject_unknown_actions_provider" {
+  command = plan
+  module { source = "./modules/private-actions-access" }
+  variables {
+    repositories             = ["app"]
+    shared_with_organization = ["other"]
+  }
+  expect_failures = [var.shared_with_organization]
+}
