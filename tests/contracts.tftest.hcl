@@ -161,6 +161,14 @@ run "organization_policy" {
       github_organization_settings.this.members_can_create_private_repositories &&
       !github_organization_settings.this.members_can_create_public_repositories &&
       !github_organization_settings.this.members_can_fork_private_repositories &&
+      !github_organization_settings.this.members_can_create_pages &&
+      !github_organization_settings.this.members_can_create_public_pages &&
+      !github_organization_settings.this.members_can_create_private_pages
+    )
+    error_message = "Preserve repository creation permissions and prevent members from forking private repositories or creating public or private Pages sites."
+  }
+  assert {
+    condition = (
       one(github_organization_ruleset.baseline.rules).non_fast_forward &&
       one(github_organization_ruleset.baseline.rules).deletion &&
       one(one(github_organization_ruleset.baseline.rules).pull_request).required_approving_review_count == 0 &&
@@ -168,7 +176,7 @@ run "organization_policy" {
       length(github_organization_ruleset.baseline.bypass_actors) == 0 &&
       one(one(one(github_organization_ruleset.baseline.conditions).ref_name).include) == "~DEFAULT_BRANCH"
     )
-    error_message = "Preserve repository creation permissions, disable private forks and require pull requests with resolved review threads and zero approvals on protected default branches."
+    error_message = "Require pull requests with resolved review threads and zero approvals on protected default branches."
   }
 }
 

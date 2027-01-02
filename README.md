@@ -8,7 +8,7 @@ toolchain for tests and provisions no resources.
 | --- | --- |
 | [repository](modules/repository/main.tf) | One repository, its visibility, collaboration features and merge settings |
 | [repository-ruleset](modules/repository-ruleset/main.tf) | One active branch ruleset with history protection, required pull requests, checks or a merge queue |
-| [organization](modules/organization/main.tf) | Member repository permissions, default branch history protection and required pull requests |
+| [organization](modules/organization/main.tf) | Member repository and Pages permissions, default branch history protection and required pull requests |
 | [actions-permissions](modules/actions-permissions/main.tf) | Selected actions, commit pinning and read-only default workflow permissions across an organization |
 | [private-actions-access](modules/private-actions-access/main.tf) | Access to actions and reusable workflows from private repositories |
 
@@ -57,8 +57,13 @@ members, independently of their permission to create repositories. Earlier
 revisions left this setting unmanaged. Before upgrading, check whether the
 organization relies on private forks and review the plan for this change.
 
+The organization module also prevents members from creating GitHub Pages
+sites. It sets the general, public and private site creation permissions to
+false. Earlier revisions ignored these permissions. Check whether members
+need to publish new sites before adopting this revision.
+
 The organization module expects the current billing email for the provider.
-It ignores subsequent billing, profile, Pages and security setting changes.
+It ignores subsequent billing, profile and security setting changes.
 The Actions module applies to all repositories of the configured owner.
 Use the same organization slug as the provider owner. Keep action permissions
 and organization settings under one state owner each.
