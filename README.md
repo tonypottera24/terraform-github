@@ -52,6 +52,11 @@ request, all review threads must be resolved before merging. Check open pull
 requests for unresolved threads before upgrading. Both modules require zero
 approvals and grant no bypasses. Existing checks and merge queues still apply.
 
+The organization module disables forking of private repositories for all
+members, independently of their permission to create repositories. Earlier
+revisions left this setting unmanaged. Before upgrading, check whether the
+organization relies on private forks and review the plan for this change.
+
 The organization module expects the current billing email for the provider.
 It ignores subsequent billing, profile, Pages and security setting changes.
 The Actions module applies to all repositories of the configured owner.
